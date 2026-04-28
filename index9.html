@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>family dollhouse - learning edition</title>
+    <style>
+        :root {
+            --sky-blue: #87CEEB;
+            --grass-green: #7cfc00;
+            --roof-blue: #2c5d8a;
+            --window-glass: rgba(135, 206, 235, 0.4);
+            --frame-color: #ffffff;
+            --text-red: #ff0000;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: var(--sky-blue);
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+        }
+
+        /* --- Learning Panels --- */
+        .sentence-panel {
+            position: absolute;
+            top: 220px; /* Below the characters */
+            background: rgba(255, 255, 255, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #5d4037;
+            z-index: 50;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .left-panel { left: 20px; width: 250px; }
+        .right-panel { right: 20px; width: 300px; }
+        
+        .red-word { color: var(--text-red); }
+
+        /* --- Environment --- */
+        .sun {
+            position: absolute;
+            top: 40px;
+            right: 80px;
+            width: 100px;
+            height: 100px;
+            background: #ffdb3a;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 50px;
+            box-shadow: 0 0 60px #ffa500;
+            animation: rotateSun 12s linear infinite;
+        }
+
+        @keyframes rotateSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .cloud {
+            position: absolute;
+            width: 150px;
+            height: 50px;
+            background: white;
+            border-radius: 50px;
+            animation: moveClouds 25s linear infinite;
+        }
+
+        @keyframes moveClouds { from { left: -200px; } to { left: 100%; } }
+
+        .yard {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 35%;
+            background: var(--grass-green);
+            z-index: -1;
+        }
+
+        .tree {
+            position: absolute;
+            bottom: 15%;
+            font-size: 130px;
+            animation: rustle 4s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+
+        @keyframes rustle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+        /* --- House --- */
+        .house-container {
+            position: absolute;
+            bottom: 10%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 950px;
+        }
+
+        .roof {
+            width: 100%;
+            height: 130px;
+            background: var(--roof-blue);
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            background-image: repeating-linear-gradient(90deg, transparent, transparent 15px, rgba(0,0,0,0.15) 16px);
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(2, 280px);
+            background: #fff;
+            border: 15px solid #5d4037;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .room {
+            border: 2px solid #ddd;
+            position: relative;
+            padding: 15px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .room-title { font-size: 18px; color: #444; font-weight: bold; margin-bottom: 5px; display: block; }
+
+        .window {
+            position: absolute;
+            width: 70px;
+            height: 90px;
+            background: var(--window-glass);
+            border: 6px solid var(--frame-color);
+            top: 40px;
+            display: flex;
+            box-shadow: inset 0 0 10px white;
+            z-index: 0;
+        }
+        .window::before { content: ''; position: absolute; top: 50%; width: 100%; height: 4px; background: var(--frame-color); transform: translateY(-50%); }
+        .window::after { content: ''; position: absolute; left: 50%; height: 100%; width: 4px; background: var(--frame-color); transform: translateX(-50%); }
+        .window-left { left: 15px; }
+        .window-right { right: 15px; }
+
+        /* --- Room Furniture Layouts --- */
+        .furniture-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            height: 70%;
+            position: relative;
+        }
+
+        .f-standard { font-size: 60px; }
+        .f-bed { font-size: 120px; } 
+        .f-sofa { font-size: 120px; } 
+        .f-dining-set { font-size: 90px; } 
+        .f-fridge { font-size: 75px; } 
+        .f-small-detail { font-size: 30px; } 
+        .f-clock { font-size: 25px; position: absolute; top: 0; right: 20px; }
+
+        .bathroom { background: #e0f7fa; }
+        .bedroom { background: #f3e5f5; }
+        .dining { background: #fff3e0; }
+        .living { background: #e8f5e9; }
+        .kitchen { background: #eceff1; }
+        .entrance { background: #fdf5e6; }
+
+        .big-door {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 160px;
+            background: #8b4513;
+            border: 4px solid #5d4037;
+            border-radius: 50px 50px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+        .doorknob { width: 15px; height: 15px; background: gold; border-radius: 50%; }
+
+        .pathway {
+            position: absolute;
+            bottom: -90px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 120px;
+            background: radial-gradient(circle, #888 35%, transparent 36%);
+            background-size: 45px 45px;
+        }
+        .mailbox { position: absolute; bottom: -70px; left: 12%; font-size: 70px; }
+
+        .character {
+            width: 90px;
+            height: 90px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 70px;
+            cursor: grab;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3);
+            user-select: none;
+            position: absolute;
+            z-index: 100;
+            border: 4px solid #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sentence-panel left-panel">
+        <strong>Q:</strong> Where are you?<br>
+        <strong>A:</strong> I'm in the <span class="red-word">(bedroom)</span>.
+    </div>
+
+    <div class="sentence-panel right-panel">
+        <strong>Q:</strong> Where's your <span class="red-word">(grandma)</span>?<br>
+        <strong>A:</strong> She's in the <span class="red-word">(kitchen)</span>.<br><br>
+        <strong>Q:</strong> Where's <span class="red-word">Teddy</span>?<br>
+        <strong>A:</strong> He's in the <span class="red-word">(dining room)</span>.
+    </div>
+
+    <div class="scenery">
+        <div class="sun">😊</div>
+        <div class="cloud" style="top: 8%; animation-delay: 0s;"></div>
+        <div class="cloud" style="top: 18%; animation-delay: -10s;"></div>
+        <div class="yard">
+            <div class="tree" style="left: 4%;">🌳</div>
+            <div class="tree" style="right: 4%;">🌳</div>
+            <div class="tree" style="left: 15%; font-size: 80px;">🌸</div>
+            <div class="tree" style="right: 18%; font-size: 85px;">🌻</div>
+        </div>
+    </div>
+
+    <div class="house-container">
+        <div class="roof"></div>
+        <div class="rooms-grid">
+            <div class="room bathroom">
+                <span class="room-title">bathroom</span>
+                <div class="furniture-group">
+                    <span class="f-standard">🛁</span><span class="f-standard">🚿</span><span class="f-standard">🚽</span>
+                    <span class="f-small-detail">🧼</span><span class="f-small-detail">🖼️</span> </div>
+            </div>
+            <div class="room bedroom">
+                <span class="room-title">bedroom</span>
+                <div class="window window-left"></div>
+                <div class="furniture-group">
+                    <span class="f-bed">🛏️</span>
+                    <span class="f-standard">🖼️</span> <span class="f-clock">⏰</span> 
+                </div>
+            </div>
+            <div class="room dining">
+                <span class="room-title">dining room</span>
+                <div class="furniture-group">
+                    <span class="f-dining-set">🍽️</span><span class="f-dining-set">🪑</span> <span class="f-standard">🚰</span>
+                </div>
+            </div>
+            <div class="room living">
+                <span class="room-title">living room</span>
+                <div class="window window-right"></div>
+                <div class="furniture-group">
+                    <span class="f-sofa">🛋️</span> 
+                    <span class="f-standard">📺</span><span class="f-standard">🪴</span> </div>
+            </div>
+            <div class="room kitchen">
+                <span class="room-title">kitchen</span>
+                <div class="furniture-group">
+                    <span class="f-standard">🍳</span><span class="f-standard">🚰</span><span class="f-standard">⏲️</span>
+                    <span class="f-fridge">🧊</span> </div>
+            </div>
+            <div class="room entrance">
+                <span class="room-title">main entrance</span>
+                <div class="big-door"><div class="doorknob"></div></div>
+            </div>
+        </div>
+        <div class="pathway"></div>
+        <div class="mailbox">📫</div>
+    </div>
+
+    <div id="chars">
+        <div class="character" style="top: 10px; left: 10px;">👴</div>
+        <div class="character" style="top: 10px; left: 110px;">👵</div>
+        <div class="character" style="top: 10px; left: 210px;">👩</div>
+        <div class="character" style="top: 10px; left: 310px;">👨</div>
+        <div class="character" style="top: 110px; left: 10px;">👧</div>
+        <div class="character" style="top: 110px; left: 110px;">👦</div>
+        <div class="character" style="top: 110px; left: 210px;">🐕</div>
+        <div class="character" style="top: 110px; left: 310px;">🐈</div>
+    </div>
+
+    <script>
+        const characters = document.querySelectorAll('.character');
+        let activeChar = null;
+        let startX, startY;
+
+        function startDrag(e) {
+            activeChar = this;
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+            startX = clientX - activeChar.offsetLeft;
+            startY = clientY - activeChar.offsetTop;
+            activeChar.style.zIndex = 1000;
+        }
+
+        function drag(e) {
+            if (!activeChar) return;
+            e.preventDefault();
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+            activeChar.style.left = (clientX - startX) + 'px';
+            activeChar.style.top = (clientY - startY) + 'px';
+        }
+
+        function stopDrag() {
+            if (activeChar) {
+                activeChar.style.zIndex = 100;
+                activeChar = null;
+            }
+        }
+
+        characters.forEach(char => {
+            char.addEventListener('mousedown', startDrag);
+            char.addEventListener('touchstart', startDrag, {passive: false});
+        });
+
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('touchmove', drag, {passive: false});
+        document.addEventListener('mouseup', stopDrag);
+        document.addEventListener('touchend', stopDrag);
+    </script>
+</body>
+</html>
